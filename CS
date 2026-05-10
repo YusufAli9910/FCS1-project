@@ -1,0 +1,379 @@
+import datetime
+import matplotlib.pyplot as plt 
+import numpy as np 
+
+#İDs for the enrtrance.
+company_ids = ["COMPANY1","COMPANY2","COMPANY3"]
+
+#Where the information is stored
+house_holds = [] 
+
+# it is the fix codes.
+# compares the 2 numbers.
+def bubble_sort():
+    n = len(house_holds)
+    for i in range(n):
+        for j in range(0, n - i - 1):
+            if house_holds[j]["energy_saved"] < house_holds[j + 1]["energy_saved"]:
+                temp = house_holds[j]
+                house_holds[j] = house_holds[j + 1]
+                house_holds[j + 1] = temp
+    return house_holds
+
+# calculates the generated and consumed energies.
+def calculate_saved(genereted,consumed):
+  if genereted <= consumed:
+    return 0.0
+  else:
+    return genereted - consumed
+
+def total_energy():
+  #calculating the total energy
+  total_energy_new = 0.0
+  for i in house_holds: #All households are being checked
+    total_energy_new = total_energy_new + i["energy_saved"]#Here we indicate energy savings
+  return total_energy_new
+
+def highest_energy():
+  #claculating the highest energy
+  max_val = house_holds[0]["energy_saved"]
+  for i in house_holds:
+    if i["energy_saved"] > max_val:
+      max_val = i["energy_saved"]
+  return max_val
+
+def bonus_cal(highest):
+  #calculates bonus
+  for h in house_holds:
+    if h["energy_saved"] == highest and highest > 0:
+      bonus = h["energy_saved"] * 1.25
+      print("Household ID:", h["id"])
+      print("Energy Source:", h["source"])
+      print("Energy Saved:", round(h["energy_saved"], 1), "kWh")# a = 5, round 1 = 5.0 . it adds decimal.
+      print("Bonus Amount: GBP", round(bonus, 2))
+      print()
+
+def weekly_report():
+  #Weekly Report
+  if len(house_holds) == 0: #independent of the dataset field.
+    print()
+    print("No data yet, please enter data.")
+    print()
+    return
+  bubble_sort()
+  today = datetime.date.today()
+  total = total_energy()
+  average = total/len(house_holds)
+  highest = highest_energy()
+  
+  print()
+  #for UI
+  print("Weekly Energy Report")
+  print("Report Date:", today)
+  print()
+
+  print("{:<6} {:<10} {:>16} {:>16} {:>13}".format(
+      "ID", "Source", "Generated(kWh)", "Consumed(kWh)", "Saved(kWh)"))
+  print("-" * 61)
+
+  for h in house_holds:
+      print("{:<6} {:<10} {:>16.1f} {:>16.1f} {:>13.1f}".format(
+          h["id"], h["source"], h["generated"], h["consumed"], h["energy_saved"]))
+
+  print("-" * 61)
+  print()
+  print("Total Energy Saved:   ", round(total, 1), "kWh")
+  print("Average Energy Saved: ", round(average, 1), "kWh")
+  print()
+
+  # Find and display households eligible for the bonus
+  print("Bonus Eligible Household(s) - Highest Energy Saved:")
+  print("Bonus Rate: 1.25 per kWh saved")
+  print()
+  bonus_cal(highest) 
+  #Print table, Print total and average, Print bonus title and-
+  #Print the row that will receive the bonus this is what bonus_cal(highest)does
+
+def household_data_input():
+  print("Enter house hold data.")
+
+  # asks for the house hold id
+  while True:
+    house_hold_id = input("Enter your house hold id:")
+
+    if house_hold_id == "":
+      print()
+      print("Please enter a vaild number.")
+      print()
+    else:
+      #Two-factor authentication will confirm that the account has been logged in the account cannot be logged in a second time, and we are verifying that.
+      #We are checking to make sure it hasn't been entered before.
+      dogrulama = False
+      for h in house_holds:
+        if h["id"] == house_hold_id:
+          dogrulama = True
+          break
+  
+      # the 2. Verification for the 110th line 
+      if dogrulama == False:
+        break
+      else:
+        print("You have entered a value ID that is already existed.")
+
+  while True:
+    #asking the energy soruce.
+    energy_source = input("Enter energy source(Solar or Wind):").upper()
+
+    if energy_source == "WIND" or "SOLAR":
+      break
+    else:
+      print()
+      print("Enter valid source.")
+      print()
+
+  while True:
+    # calculates the saved energy
+    try:
+      energy_generated = float(input("Enter your genereted energy:"))
+      if energy_generated < 0:
+        print()
+        print("Enter a non negative number.")
+        print()
+      else:
+        break
+
+    except ValueError:
+      print()
+      print("Just type float number please.")
+      print()
+
+  while True:
+    # calculates the consumed energy
+    try:
+      energy_consumed = float(input("Enter your consumed energy:"))
+
+      if energy_consumed < 0:
+        print()
+        print("Enter a non negative number.")
+        print()
+      else:
+        break
+
+    except ValueError:
+      print()
+      print("Just type flaot number please.")
+      print()
+
+  # we are collecting the datas for the energy
+  saved_energy = calculate_saved(energy_generated,energy_consumed) 
+  
+  #it shows the data like that
+  new_household = {
+    "id" : house_hold_id,
+    "source" : energy_source,
+    "generated" : energy_generated,
+    "consumed": energy_consumed,
+    "energy_saved" : saved_energy
+  }
+  # adding togeather
+  house_holds.append(new_household)
+  print("Your data saved succesfully.")
+
+def house_hold_owner():
+  house_hold_input = input("Enter your house hold id:")
+
+  #it conutinue if we have id, it storages our datas.
+  value = None
+  for h in house_holds:
+    if house_hold_input == h["id"]:
+      value = h #İt take all datas from ours
+      break #Break = it finds and kick, it doesnt conutinue.
+
+  # it kicks you if you dont have ID
+  if value is None:
+    print()
+    print("No data for this ID.")
+    print()
+    return
+
+  #for UI
+  print()
+  print("===== Household Owner Report =====")
+  print("Household ID  :", value["id"])
+  print("Energy Source  :",value["source"])
+  print()
+  print("{:<22} {:>15}".format("Category","Value (kWh)"))
+  print("="*38)
+  print("{:<22} {:>15.2f}".format("Energy Generated",value["generated"]))
+  print("{:<22} {:>15.2f}".format("Energy Consumed",value["consumed"]))
+  print("{:<22} {:>15.2f}".format("Energy Saved",value["energy_saved"]))
+  print("="*38)
+  print()
+
+  #If the households data is 1, the maximum is already known and this is the energy saved,but one— 
+  #if that energy_saved is greater than 0.
+
+
+  # If there is more than one data point, our highest_energy function finds the largest one—
+  #and compares the results based on the outcome, the winner of 1.25 is determined.
+  highest_new_energy = highest_energy()
+
+  if value["energy_saved"] == highest_new_energy and highest_new_energy > 0:
+    bonus = value["energy_saved"] * 1.25
+    print("Energy Saved:", round(value["energy_saved"], 1), "kWh")
+    print("Bonus Amount: GBP", round(bonus, 2))
+    print()
+  else:
+    print()
+    print("No bonus for this ID.")
+    print()
+
+def data_page():
+  print("")
+  print("Show the data analysis from dataset_file.txt")
+  print("")
+  print("")
+
+  try:
+    # skip_header = It skips as many lines as the number you entered and starts from there.
+    # usecols = indicates which rows or columns to use.
+    # genfromtxt = It reads the data and converts it into an array.
+    theData = np.genfromtxt("dataset_file.txt",skip_header = 1, usecols =(2,3,4))
+
+    #data = 2D arrey
+    #[:,2] = It retrieves all the data and takes the 2nd index that is, the last one. We have 3 data
+    valueOfEnergySaved = theData[:, 2]
+
+    # manually we are calculating  total variable from dataset_file
+    totalVal = 0.0
+    for value in valueOfEnergySaved:
+      totalVal = totalVal + value
+
+    #calculation len
+    lenCount = len(valueOfEnergySaved)
+    #calculating the average
+    average = totalVal/lenCount
+
+    #Manually calculating the minimum 
+    minimum = valueOfEnergySaved[0]
+    for value in valueOfEnergySaved:
+      if value < minimum:
+        minimum = value
+
+    #Manually calculating the maximum
+    maximum = valueOfEnergySaved[0]
+    for value in valueOfEnergySaved:
+      if value > maximum:
+        maximum = value
+
+    # median = it is the number exactly in the middle when the data is sorted from smallest to largest.
+    median = np.median(valueOfEnergySaved)
+    #std = It shows how far the data points are spread out from the mean.
+    #std = If the values are close to each other -> small standard deviation, if the values are very different -> large standard deviation
+    stdCal = np.std(valueOfEnergySaved)
+    # variance = std²
+    variance = np.var(valueOfEnergySaved)
+
+    print("="*42)
+    print("Statistical Analysis of Energy Saved")
+    print("="*42)
+    print(f"Total:  {totalVal:>10.2f} kWh")
+    print(f"Average:  {average:>10.2f} kWh")
+    print(f"Maximum:  {maximum:>10.2f} kWh")
+    print(f"Minimum:  {minimum:>10.2f} kWh")
+    print(f"median:  {median:>10.2f} kWh")
+    print(f"Standard Deviation:  {stdCal:>10.2f} kWh")
+    print(f"Variance:  {variance:>10.2f}")
+    print("="* 42)
+    print()
+    #We are loading the household IDs from the chart label
+
+    #usecols(0,) will only select the first one of the IDs. If dtype=str, we will store them as strings.
+    ids = np.genfromtxt("dataset_file.txt",skip_header=1,usecols=(0,), dtype=str)
+
+    # building bar chart
+    plt.figure(figsize=(10,6))
+    xPosition = range(len(ids))
+    plt.bar(xPosition,valueOfEnergySaved,color="green",width=0.5)
+    plt.xticks(xPosition,ids,rotation=45)
+    plt.xlabel("Household ID")
+    plt.ylabel("Energy Saved (kWh)")
+    plt.title("Weekly Energy Saved per Household")
+    plt.tight_layout()
+    plt.savefig("energy_saved_report.png")
+    plt.show()
+
+  except FileNotFoundError:
+    print()
+    print("Error, dataset_file.txt wasn't found.")
+    print("Please make sure that the file is in the same folder.")
+    print()
+
+def company_member():
+  # This is the first part of the menu
+  id_input = input("Enter your company ID:")
+
+  if not id_input in company_ids:
+    print()
+    print("Wrong ID.")
+    print()
+    return
+  
+  while True:
+    print()
+    print("1.Enter your Houshold data.")
+    print("2.See weekly report.")
+    print("3.Execute data analysis.")
+    print("4.Log out.")
+
+    id_forC = input("Enter your choise:")
+
+    if id_forC == "1":
+      household_data_input()
+
+    elif id_forC == "2":
+      weekly_report()
+
+    elif id_forC == "3":
+      data_page()
+
+    elif id_forC == "4":
+      print("Log out.")
+      return
+
+    else:
+      print()
+      print("Enter a vaild number:")
+      print()
+  
+def main():
+  # The start point
+  print()
+  print("Welcome to Energy System.")
+  print()
+  
+  while True:
+    # Menu will start work
+    print("1.Company member.")
+    print("2.House hold owner.")
+    print("3.Exit.")
+
+    select = input("Enter you choise:")
+
+    if select == "1":
+      company_member()
+    elif select == "2":
+      house_hold_owner()
+    elif select == "3":
+      print()
+      print("Bye Bye")
+      print()
+      break
+    else:
+      print()
+      print("Pleas enter a valied number.")
+      print()
+
+main()
+# break exits the loop, return exits the funcion
+# break just for loops, return for features and everything 
